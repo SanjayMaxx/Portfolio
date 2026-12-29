@@ -1,68 +1,33 @@
-# Supabase setup for the SBV portfolio
+# Supabase setup
 
-The codebase now contains a real Supabase Auth + database editor. Passwords are never in this repository. The browser uses only the publishable anon key; Row Level Security protects writes.
+The old project address does not resolve, so it is probably deleted or paused. The portfolio works without Supabase (it shows the built-in text); only `/admin.html` needs it.
 
-## 1. Create the project
+## New project
 
-1. Create a project at [supabase.com](https://supabase.com).
-2. In Project Settings → API, copy the Project URL and publishable anon key.
-3. Create `.env.local` in this project with:
+1. At supabase.com, choose **New project**. Pick any name, a region near India, and a database password (keep it in a password manager; the site never needs it).
+2. **Project Settings > API Keys**: copy the Project URL and the **publishable** (anon) key into `site/.env.local`:
 
-```text
-NEXT_PUBLIC_SUPABASE_URL=your_project_url
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_publishable_key
-```
+       VITE_SUPABASE_URL=https://YOUR-REF.supabase.co
+       VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 
-Never copy the `service_role` key into this project or a browser environment.
+   Never put the `service_role` or secret key here.
+3. **Authentication > Users > Add user**: Sanjay's email and a password he chooses (10+ characters). Tick **Auto confirm user**. Do not write the password anywhere.
+4. **Authentication > Sign In / Providers**: turn **off** "Allow new users to sign up".
+5. **Authentication > URL Configuration**: add `http://localhost:5183/admin.html` to Redirect URLs (and later the live `/admin.html` address).
+6. **SQL Editor**: paste all of `site/supabase/schema.sql` and run it. If Sanjay's login is not Kamarothusanjay@gmail.com, change that email near the end first. The last result must show one row.
+7. Restart `npm run dev`, open `http://localhost:5183/admin.html`, sign in, edit a word, save, and reload the portfolio.
 
-## 2. Configure Auth
+## Changing the sign-in email
 
-1. Open Authentication → Providers → Email.
-2. Enable Email provider.
-3. Decide whether email confirmation is required. For a private admin tool, keep confirmation enabled and confirm both accounts from the Supabase Auth users screen.
-4. Do not create passwords in SQL or in this repository.
+Supabase sends confirmation links before the email changes. Its built-in mailer is limited and may refuse addresses that are not members of your Supabase organisation. If the admin page reports that, either:
 
-## 3. Create the database and policies
+- add your own mail provider under **Authentication > SMTP Settings** (keeps confirmation on), or
+- in the **Email** provider settings, turn off **Confirm email** and **Secure email change**. The change then needs no link. Sign-ups must stay off (step 4).
 
-1. Open SQL Editor.
-2. Run [`supabase/schema.sql`](D:/Portfolio/Sanjay%20Final/SBV-Cinematic-V2/supabase/schema.sql).
-3. Confirm `portfolio_admins` and `portfolio_content` have RLS enabled.
+The admin is tied to the account, not the address, so he stays admin after changing it.
 
-The policies allow anonymous/public reads only for rows where `published = true`. Authenticated users must be present in `portfolio_admins` to read or update content. Anonymous users have no insert or update policy.
+## Check the lock
 
-## 4. Create the two accounts
+In a private window the portfolio loads and `/admin.html` asks for a login. A second user that you create for testing sees "No access"; delete it afterwards.
 
-In Authentication → Users, create two email users manually:
-
-- Owner: choose a private owner email and a private password.
-- Sanjay: `kamarothusanjay@gmail.com` and a private password chosen by Sanjay.
-
-Do not use a default password and do not paste either password into a file.
-
-## 5. Assign roles and seed content
-
-1. Open [`supabase/seed.sql`](D:/Portfolio/Sanjay%20Final/SBV-Cinematic-V2/supabase/seed.sql).
-2. Replace only `OWNER_EMAIL` with the owner email used in Supabase.
-3. Run the SQL in Supabase SQL Editor.
-4. The script assigns `owner` and `sanjay` roles and inserts the verified portfolio content, including profile, contact, skills, experience, projects, metrics, education, and certifications.
-
-## 6. Run locally
-
-```powershell
-npm install
-npm run dev
-```
-
-Open `http://localhost:3000`, choose the small `ADMIN` footer link, and sign in with either Supabase Auth account. The dashboard supports profile, contact, skills, experience, projects, metrics, and password changes. Saving upserts the protected `portfolio_content` row; the public page reads the published row and falls back to the verified defaults if Supabase is unavailable.
-
-## 7. Test the security boundary
-
-- Sign in as Sanjay: edit and publish content, change the Sanjay password, and log out.
-- Sign in as owner: verify full content editing access.
-- In an incognito window, confirm the public portfolio loads but `/admin` shows the login screen and cannot save.
-- Verify the Supabase SQL editor shows RLS enabled and no service-role key appears in browser environment variables.
-- Change a harmless summary word, save, refresh the public page, then restore the intended verified text.
-
-## 8. Deployment
-
-Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` as deployment environment variables. Keep the service-role/secret key only in Supabase/server-side infrastructure if a future owner-management endpoint is added. The current static export can authenticate through Supabase Auth and read/write through RLS using the publishable key.
+When the site is deployed, set the same two `VITE_` variables on the host.

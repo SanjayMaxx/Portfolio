@@ -1,0 +1,469 @@
+{
+  "profile": {
+    "name": "Sanjay Bhargav Varma",
+    "role": "QA Automation Engineer"
+  },
+  "contact": {
+    "email": "Kamarothusanjay@gmail.com",
+    "phone": "7997686515",
+    "linkedin": "https://www.linkedin.com/in/sanjay-varma-458515283"
+  },
+  "ui": {
+    "quickView": "Quick View",
+    "contact": "Contact",
+    "start": "Start the test run",
+    "resume": "Download resume",
+    "progress": "Test run",
+    "bugs": "Bugs caught",
+    "hint": "Scroll to release",
+    "drag": "Drag the sheet, or use the arrow keys, to turn it",
+    "close": "Close",
+    "featured": "Featured project",
+    "catchBug": "Catch bug",
+    "bugCaught": "Bug caught",
+    "sound": "Sound",
+    "turnLeft": "Turn left",
+    "turnRight": "Turn right",
+    "paper": "Education and certifications",
+    "bugNames": {
+      "beetle": "Flaky test beetle",
+      "fly": "Intermittent failure fly",
+      "caterpillar": "Creeping defect"
+    },
+    "allCaught": "All bugs caught. The release is green!",
+    "released": "Build passed. Released!"
+  },
+  "scenes": {
+    "hero": {
+      "label": "Start",
+      "text": "I break it before your users do.",
+      "items": []
+    },
+    "tester": {
+      "label": "About",
+      "kicker": "Meet the tester",
+      "title": "Quality, from story to release",
+      "text": "Manual testing and automation across Pega CRM and full-stack web applications.",
+      "items": [
+        {
+          "title": "About 1.9 years",
+          "text": "Testing Pega CRM and full-stack web applications, manual and automated.",
+          "tags": [],
+          "points": [
+            "Functional, regression, smoke, integration, UI, API and end-to-end testing of business-critical workflows.",
+            "UI automation with Selenium WebDriver (Java, TestNG, Cucumber) and Playwright (TypeScript), using Page Object Model and hybrid frameworks.",
+            "API checks with Postman and performance testing with JMeter.",
+            "Found critical production-impacting defects before release."
+          ]
+        },
+        {
+          "title": "NForce One",
+          "text": "QA Automation Engineer at NForce One Pvt. Ltd. since February 2025.",
+          "tags": [],
+          "points": [
+            "Tested QForce AI, Tracktion and Dispatch Desktop.",
+            "Point of contact for Tracktion QA, coordinating testing status, issues and releases.",
+            "Gave QA sign-off and ran post-deployment smoke checks.",
+            "Attended leadership calls to present QA status and release readiness."
+          ]
+        },
+        {
+          "title": "Two domains",
+          "text": "Telecom and work management, with a focus on business-critical workflows.",
+          "tags": [],
+          "points": [
+            "Telecom: field service workflows and ticket data flow between OFSC and Pega CRM.",
+            "Work management: action-item lifecycles, role-based access, escalations and dashboards.",
+            "Risk-based testing: the highest-impact journeys first."
+          ]
+        }
+      ],
+      "spot": {
+        "title": "Test run",
+        "text": "Functional, regression, smoke, integration, UI, API and end-to-end."
+      }
+    },
+    "toolbox": {
+      "label": "Skills",
+      "kicker": "Toolbox garden",
+      "title": "The kit I test with",
+      "text": "Three groups, each with the work behind it.",
+      "items": [
+        {
+          "title": "Automation",
+          "text": "Reusable, maintainable UI automation.",
+          "tags": [
+            "Selenium WebDriver",
+            "Playwright",
+            "Java",
+            "TypeScript",
+            "Python",
+            "HTML",
+            "TestNG",
+            "Cucumber (BDD)",
+            "Page Object Model",
+            "Hybrid framework"
+          ],
+          "points": [
+            "Built a Playwright and TypeScript framework for Tracktion with Page Object Model, role-based sessions and Allure reports.",
+            "Wrote Java, Selenium, Cucumber and TestNG scripts in a hybrid framework for Dispatch Desktop.",
+            "Built a sanity suite to check every new build quickly, with customised Extent Reports."
+          ]
+        },
+        {
+          "title": "API and performance",
+          "text": "Checking what happens behind the screen.",
+          "tags": [
+            "Postman",
+            "JMeter",
+            "API testing"
+          ],
+          "points": [
+            "Validated APIs with Postman, alongside UI testing, for each feature and release.",
+            "Ran API smoke and build checks as a gate before every QA and production deployment.",
+            "Performance testing with JMeter."
+          ]
+        },
+        {
+          "title": "CRM and delivery",
+          "text": "Tracking work from defect to release.",
+          "tags": [
+            "Pega CRM",
+            "JIRA",
+            "Zephyr Scale",
+            "Confluence",
+            "GitLab",
+            "GitHub",
+            "Allure Reports",
+            "Extent Reports",
+            "AWS"
+          ],
+          "points": [
+            "Tested Pega CRM case types, stages, business rules and edge cases.",
+            "Logged and tracked defects in JIRA with steps, results and screenshots.",
+            "Managed test cases and cycles in Zephyr Scale and kept Confluence up to date.",
+            "Supported releases on AWS with post-deployment checks."
+          ]
+        }
+      ],
+      "spot": {
+        "title": "Performance",
+        "text": "Load and response checks with JMeter."
+      }
+    },
+    "agents": {
+      "label": "My agents",
+      "kicker": "Featured project · built by me",
+      "title": "Test agents I built",
+      "text": "My own AI agents for a Playwright and TypeScript framework. They are not Playwright's built-in agents.",
+      "items": [
+        {
+          "title": "The agents",
+          "text": "I built a manager and three workers, each with one job.",
+          "tags": [
+            "Manager",
+            "Doctor",
+            "Healer",
+            "Explorer"
+          ],
+          "points": [
+            "Manager: routes each request with free keyword rules, and asks a fast model only when the words are unclear.",
+            "Doctor: fixes merge-conflict markers, TypeScript errors and tests that will not load.",
+            "Healer: reruns failures to spot unstable tests and repairs locators or steps without weakening assertions.",
+            "Explorer: walks through the case in a browser and writes the plan, page code and test."
+          ]
+        },
+        {
+          "title": "The workflow",
+          "text": "A test case ID, a Jira story or a plain sentence goes in. The explorer walks through the case in a browser, writes the plan and the test, checks them against the rules, and a new script must pass three times in a row.",
+          "tags": [
+            "Read",
+            "Explore",
+            "Write",
+            "Check",
+            "Run",
+            "3 passes"
+          ],
+          "points": [
+            "Input: a test case ID from Excel, a Jira story or a plain sentence.",
+            "Quality gate: a new or changed script must pass three times in a row.",
+            "Changes that break framework rules or TypeScript are rolled back."
+          ]
+        },
+        {
+          "title": "The results",
+          "text": "Every run ends with a clear outcome.",
+          "tags": [
+            "Passed",
+            "Partly done",
+            "Failed",
+            "Your answer needed"
+          ],
+          "points": [
+            "A repaired framework or test, or a new plan, page code and test.",
+            "Per-run limits on AI calls, tokens and cost.",
+            "Emails, passwords, keys and application addresses are masked before text reaches a model."
+          ]
+        }
+      ],
+      "spot": {
+        "title": "Quality gate",
+        "text": "A new script must pass three times in a row."
+      }
+    },
+    "field": {
+      "label": "Dispatch",
+      "kicker": "Project · Feb 2025 to Jun 2026 · Telecom, USA",
+      "title": "Dispatch Desktop",
+      "text": "A field service application for telecom technicians, integrated with Oracle Field Service Cloud and Pega CRM.",
+      "items": [
+        {
+          "title": "Field workflows",
+          "text": "Validated technician workflows and activity management, including suspending enroute activities in OFSC.",
+          "tags": [
+            "OFSC",
+            "Regression",
+            "Smoke",
+            "Sanity"
+          ],
+          "points": [
+            "Wrote and ran manual test cases in Zephyr Scale, organised into test cycles.",
+            "Functional, regression, sanity, smoke and UI testing.",
+            "Ran smoke tests during production deployments."
+          ]
+        },
+        {
+          "title": "Issue routing",
+          "text": "Validated how customer-reported issues become exception cases and reach the right teams.",
+          "tags": [
+            "Jira",
+            "Zephyr Scale"
+          ],
+          "points": [
+            "Managed the defect lifecycle in Jira with developers, business analysts and product owners.",
+            "Kept test execution status and release information up to date in Confluence."
+          ]
+        },
+        {
+          "title": "Status sync",
+          "text": "Validated ticket-status and work-order data flow between OFSC and Pega CRM.",
+          "tags": [
+            "Java",
+            "Selenium",
+            "Cucumber",
+            "TestNG",
+            "Extent Reports"
+          ],
+          "points": [
+            "Automated with Java, Selenium, Cucumber and TestNG in a hybrid framework.",
+            "Highlighted web elements with JavaScript to make runs easier to trace and debug."
+          ]
+        }
+      ],
+      "spot": {
+        "title": "OFSC to Pega CRM",
+        "text": "Ticket status and work orders travel across. Each hop is checked."
+      }
+    },
+    "workhub": {
+      "label": "Tracktion",
+      "kicker": "Project · Jul 2026 to now · NForce One",
+      "title": "Tracktion",
+      "text": "A work management platform to create, assign, track and escalate action items.",
+      "items": [
+        {
+          "title": "Role gates",
+          "text": "Validated role-based access for Admin, Manager, project Lead and Employee users.",
+          "tags": [
+            "UI",
+            "API"
+          ],
+          "points": [
+            "Tested action-item lifecycles, escalation and notification flows and dashboard reporting.",
+            "Created and ran UI and API test cases for each feature and release."
+          ]
+        },
+        {
+          "title": "Test framework",
+          "text": "Built a Playwright and TypeScript framework with role-based sessions, smoke and regression suites and Allure reports.",
+          "tags": [
+            "Playwright",
+            "TypeScript",
+            "POM",
+            "Allure"
+          ],
+          "points": [
+            "Page Object Model with role-based sessions.",
+            "Smoke and regression suites that run repeatably across user roles.",
+            "Allure reports attached to tickets as evidence."
+          ]
+        },
+        {
+          "title": "QA point of contact",
+          "text": "Coordinated test status and releases with leadership, and contributed to a leadership reporting dashboard and defect fixes.",
+          "tags": [
+            "Releases",
+            "AWS"
+          ],
+          "points": [
+            "Contributed to the Leadership Dashboard and fixes for group visibility, duplicate escalation emails and recurring items.",
+            "Gave QA approval, then verified deployments on AWS."
+          ]
+        }
+      ],
+      "spot": {
+        "title": "Role gates",
+        "text": "Admin, Manager, Lead and Employee each get only their own access."
+      }
+    },
+    "testlab": {
+      "label": "QForce AI",
+      "kicker": "Project · Jul 2026 to now · NForce One",
+      "title": "QForce AI",
+      "text": "An AI platform that turns requirements into reviewed, running web UI tests.",
+      "items": [
+        {
+          "title": "Requirements in",
+          "text": "Tested import from Jira Cloud, pasted text and documents, then review of AI-generated test drafts.",
+          "tags": [
+            "Jira import",
+            "Acceptance criteria"
+          ],
+          "points": [
+            "Validated Jira acceptance-criteria import and the Requirements page.",
+            "Wrote functional, negative and edge-case test cases."
+          ]
+        },
+        {
+          "title": "Tests run",
+          "text": "Approved tests run with Playwright on four browsers, with screenshots, video and traces.",
+          "tags": [
+            "Chrome",
+            "Edge",
+            "Firefox",
+            "Safari"
+          ],
+          "points": [
+            "Results carry screenshots, video, traces and AI failure explanations.",
+            "Ran test cases on every build and tracked the results."
+          ]
+        },
+        {
+          "title": "Access stays apart",
+          "text": "Validated role and capability based access, tenant data isolation and audit logging.",
+          "tags": [
+            "RBAC",
+            "Tenant isolation",
+            "Audit log"
+          ],
+          "points": [
+            "Validated the Audit Log, and contributed features and fixes with tests.",
+            "Gave QA sign-off and supported deployment with smoke checks."
+          ]
+        }
+      ],
+      "spot": {
+        "title": "Four browsers",
+        "text": "Chrome, Edge, Firefox and Safari."
+      }
+    },
+    "tickets": {
+      "label": "Ticketing",
+      "kicker": "Mar to May 2024 · Wavity",
+      "title": "Ticket lifecycle",
+      "text": "New, assigned, in progress, escalated, resolved. Each step tested.",
+      "items": [
+        {
+          "title": "Manual testing",
+          "text": "Executed test cases for functionality, business workflows and integrations.",
+          "tags": [
+            "Functional",
+            "Integration",
+            "Jira"
+          ],
+          "points": [
+            "Logged, tracked and verified defects in Jira.",
+            "Took part in test planning, requirement analysis and test strategy."
+          ]
+        },
+        {
+          "title": "Hybrid automation",
+          "text": "Automated with a hybrid of keyword-driven and data-driven frameworks.",
+          "tags": [
+            "KDF",
+            "DDF"
+          ],
+          "points": [
+            "Keyword-driven and data-driven methods together.",
+            "Raised test coverage and execution efficiency."
+          ]
+        },
+        {
+          "title": "Release checks",
+          "text": "Supported regression, release validation, smoke testing and post-deployment verification.",
+          "tags": [
+            "Regression",
+            "Smoke"
+          ],
+          "points": [
+            "Checked that enhancements and fixes did not affect existing functionality.",
+            "Worked with developers and business stakeholders to validate fixes and releases."
+          ]
+        }
+      ],
+      "spot": {
+        "title": "Escalation",
+        "text": "New, assigned, in progress, escalated, resolved."
+      }
+    },
+    "wall": {
+      "label": "Coverage",
+      "kicker": "Test wall",
+      "title": "250+ automated scenarios",
+      "text": "Reusable scripts that reduce test execution effort and maintenance.",
+      "items": [],
+      "spot": {
+        "title": "Red to green",
+        "text": "Catch the bug on this island and its failing tests pass."
+      }
+    },
+    "journey": {
+      "label": "Journey",
+      "kicker": "Journey bridge",
+      "title": "How I got here",
+      "text": "",
+      "items": [
+        {
+          "title": "BSc Computer Science",
+          "text": "St. Joseph’s Degree College, Rayalaseema University, Kurnool. June 2018 to March 2022.",
+          "tags": []
+        },
+        {
+          "title": "Tester internship",
+          "text": "Internship certification as a tester, Wavity. Software Tester there, March to May 2024.",
+          "tags": []
+        },
+        {
+          "title": "Python",
+          "text": "Python certification, online course.",
+          "tags": []
+        }
+      ],
+      "spot": {
+        "title": "Education",
+        "text": "BSc Computer Science, 2018 to 2022."
+      }
+    },
+    "contact": {
+      "label": "Contact",
+      "kicker": "Launch pad",
+      "title": "Let's connect.",
+      "text": "Have a quality problem to solve? Let's talk about testing and the next release.",
+      "items": [],
+      "spot": {
+        "title": "Ready to ship",
+        "text": "Email or call to talk about the next release."
+      }
+    }
+  }
+}

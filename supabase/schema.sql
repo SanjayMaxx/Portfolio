@@ -1,48 +1,53 @@
--- SBV Portfolio secure content model.
--- Run this in Supabase SQL Editor. It never contains a password or service-role key.
+-- Run once in the Supabase SQL Editor. Safe to run again.
+-- New tables: nothing from the old portfolio is changed or removed.
 
-create table if not exists public.portfolio_admins (
-  user_id uuid primary key references auth.users(id) on delete cascade,
-  role text not null check (role in ('owner', 'sanjay')),
-  created_at timestamptz not null default now()
+create table if not exists public.site_admins (
+  user_id uuid primary key references auth.users(id) on delete cascade
 );
 
-create table if not exists public.portfolio_content (
+create table if not exists public.site_content (
   id text primary key check (id = 'main'),
-  content jsonb not null,
-  published boolean not null default true,
-  updated_at timestamptz not null default now(),
-  updated_by uuid references auth.users(id)
+  content jsonb not null check (jsonb_typeof(content) = 'object' and pg_column_size(content) < 200000),
+  updated_at timestamptz not null default now()
 );
 
-alter table public.portfolio_admins enable row level security;
-alter table public.portfolio_content enable row level security;
+alter table public.site_admins enable row level security;
+alter table public.site_content enable row level security;
 
-create or replace function public.is_portfolio_admin()
-returns boolean language sql stable security definer set search_path = public
-as $$ select exists (select 1 from public.portfolio_admins where user_id = auth.uid()); $$;
+create or replace function public.is_site_admin()
+returns boolean language sql stable security definer set search_path = ''
+as $$ select exists (select 1 from public.site_admins where user_id = (select auth.uid())); $$;
 
-create or replace function public.is_portfolio_owner()
-returns boolean language sql stable security definer set search_path = public
-as $$ select exists (select 1 from public.portfolio_admins where user_id = auth.uid() and role = 'owner'); $$;
+revoke all on function public.is_site_admin() from public, anon;
+grant execute on function public.is_site_admin() to authenticated;
 
-revoke all on function public.is_portfolio_admin() from public;
-revoke all on function public.is_portfolio_owner() from public;
-grant execute on function public.is_portfolio_admin() to anon, authenticated;
-grant execute on function public.is_portfolio_owner() to authenticated;
+-- Start from no privileges, then grant only what is needed.
+revoke all on public.site_admins, public.site_content from anon, authenticated;
+grant select on public.site_content to anon, authenticated;
+grant insert, update on public.site_content to authenticated;
+grant select on public.site_admins to authenticated;
 
-drop policy if exists "admins read own role" on public.portfolio_admins;
-create policy "admins read own role" on public.portfolio_admins for select to authenticated using (user_id = auth.uid());
+drop policy if exists "admin sees own row" on public.site_admins;
+create policy "admin sees own row" on public.site_admins
+  for select to authenticated using (user_id = (select auth.uid()));
 
-drop policy if exists "public reads published content" on public.portfolio_content;
-create policy "public reads published content" on public.portfolio_content for select to anon, authenticated using (published = true or public.is_portfolio_admin());
+drop policy if exists "anyone reads content" on public.site_content;
+create policy "anyone reads content" on public.site_content
+  for select to anon, authenticated using (true);
 
-drop policy if exists "admins update content" on public.portfolio_content;
-create policy "admins update content" on public.portfolio_content for update to authenticated using (public.is_portfolio_admin()) with check (public.is_portfolio_admin());
+drop policy if exists "admin inserts content" on public.site_content;
+create policy "admin inserts content" on public.site_content
+  for insert to authenticated with check (public.is_site_admin());
 
-drop policy if exists "admins insert content" on public.portfolio_content;
-create policy "admins insert content" on public.portfolio_content for insert to authenticated with check (public.is_portfolio_admin());
+drop policy if exists "admin updates content" on public.site_content;
+create policy "admin updates content" on public.site_content
+  for update to authenticated using (public.is_site_admin()) with check (public.is_site_admin());
 
-grant select on public.portfolio_content to anon, authenticated;
-grant select, insert, update on public.portfolio_content to authenticated;
-grant select on public.portfolio_admins to authenticated;
+-- Make your login the admin. First create the user in
+-- Authentication > Users, then change the email below if you use another one.
+insert into public.site_admins (user_id)
+select id from auth.users where lower(email) = lower('Kamarothusanjay@gmail.com')
+on conflict do nothing;
+
+-- This should return one row. No row means the email above did not match.
+select u.email from public.site_admins a join auth.users u on u.id = a.user_id;
