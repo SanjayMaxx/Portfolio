@@ -215,7 +215,7 @@ measure();
 const loader = document.getElementById('loader');
 const done = () => loader.classList.add('gone');
 const failed = () => { document.body.classList.add('no3d'); done(); };
-setTimeout(done, 7000);
+setTimeout(done, 12000); // a slow connection still gets in; the rest follows
 let toastTimer = 0;
 import('./world.js')
   .then(({ createWorld }) => createWorld({
@@ -254,5 +254,6 @@ import('./world.js')
       onLaunch: () => play('launch'),
     },
   }))
-  .then((w) => { world = w; done(); })
+  .then((w) => { world = w; return w.ready; })
+  .then(done)
   .catch((e) => { console.error(e); failed(); });

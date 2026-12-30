@@ -82,7 +82,7 @@ export async function createWorld({ canvas, state, ids, spots, reduced, paused, 
       isle.group.add(rain.lines, cloud);
     }
   };
-  const populate = () => islands.forEach((s) => {
+  const build = (s) => {
     if (s.built || !lib.has(`isle__${s.id}`)) return;
     s.built = true;
     s.group.add(lib.mesh(`isle__${s.id}`));
@@ -94,7 +94,14 @@ export async function createWorld({ canvas, state, ids, spots, reduced, paused, 
       bugAlive: (id) => bugs.some((b) => ids[b.i] === id && !b.bug.caught),
     }) ?? null;
     weather(s);
-  });
+  };
+  const populate = () => islands.forEach(build);
+
+  // Add ?speed to the address to see frame rates on a phone.
+  const meter = new URLSearchParams(location.search).has('speed') ? document.body.appendChild(document.createElement('div')) : null;
+  if (meter) meter.style.cssText = 'position:fixed;left:8px;top:64px;z-index:99;background:#000c;color:#fff;font:13px monospace;padding:6px 8px;border-radius:8px;white-space:pre;pointer-events:none';
+  const gaps = [];
+  let since = 0;
 
   const tmp = new THREE.Vector3();
   const { pointAt, stops, gates } = makeRoad(scene, { count: ids.length, centre });
@@ -332,6 +339,21 @@ export async function createWorld({ canvas, state, ids, spots, reduced, paused, 
   const pos = new THREE.Vector3();
   const look = new THREE.Vector3();
   const here = new THREE.Vector3();
+  // Draw something once, unseen, so its shaders and shapes are on the graphics
+  // chip before the visitor scrolls to it. The frame is redrawn right after.
+  const prime = (object) => {
+    const kept = [];
+    object.traverse((o) => { kept.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
+    renderer.setScissorTest(true);
+    renderer.setScissor(0, 0, 1, 1);
+    renderer.render(scene, camera);
+    renderer.setScissorTest(false);
+    focusPass?.(scene, camera, 20, 0.01, shared.offscreen); // the soft-focus versions too
+    for (const [o, visible, culled] of kept) { o.visible = visible; o.frustumCulled = culled; }
+  };
+  const jobs = [];
+  let settle;
+  const ready = new Promise((resolve) => { settle = resolve; });
   const tick = (_, deltaMs) => {
     if (paused()) return;
     const dt = Math.min(deltaMs / 1000, 0.05);
@@ -350,9 +372,9 @@ export async function createWorld({ canvas, state, ids, spots, reduced, paused, 
     look.lerpVectors(from.look, to.look, ease);
     pos.y += Math.sin(ease * Math.PI) * 4;
     eased.lerp(lean, 1 - Math.exp(-dt * 3));
-    // Arriving at an island starts a little wide and settles in.
-    const seen = islands[Math.round(f)].arrived;
-    if (!reduced && seen !== null) pos.sub(look).multiplyScalar(1 + 0.13 * Math.exp(-(time - seen) * 1.3)).add(look);
+    // Wide in the middle of a trip, closing in on arrival. It follows the scroll,
+    // so the camera can never jump.
+    if (!reduced) pos.sub(look).multiplyScalar(1 + 0.1 * Math.sin(ease * Math.PI)).add(look);
     // Move in for the catch, and look up after the rocket.
     const flying = time - launchedAt;
     const lifting = !reduced && f > last - 0.3 && flying < 10;
@@ -519,9 +541,19 @@ export async function createWorld({ canvas, state, ids, spots, reduced, paused, 
         machine: ['toolbox', 'agents', 'field', 'testlab'].includes(id) ? 1 : 0,
       });
     }
+    const job = jobs.shift();
+    if (job) { job(); warm = 0; } // preparing frames say nothing about speed
     if (focusPass && close > 0.02) focusPass(scene, camera, camera.position.distanceTo(look), close, shared.offscreen);
     else renderer.render(scene, camera);
     placeSpots();
+    if (meter) {
+      gaps.push(deltaMs);
+      if ((since += deltaMs) >= 1000) {
+        meter.textContent = `${Math.round((gaps.length * 1000) / since)} fps\nslowest ${Math.round(Math.max(...gaps))} ms\n${Math.round(renderer.info.render.triangles / 1000)}k triangles`;
+        gaps.length = 0;
+        since = 0;
+      }
+    }
 
     // Trade sharpness for speed only when needed, and take it back when there is room.
     if ((warm += dt) < 3) return;
@@ -536,10 +568,16 @@ export async function createWorld({ canvas, state, ids, spots, reduced, paused, 
   gsap.ticker.add(tick);
   tick(0, 16);
 
-  lib.load('/world-rest.glb').then(populate).catch((e) => console.error(e));
+  for (const s of islands.filter((isle) => isle.built)) jobs.push(() => prime(s.group));
+  lib.load('/world-rest.glb')
+    .then(() => {
+      for (const s of islands.filter((isle) => !isle.built)) jobs.push(() => build(s), () => prime(s.group));
+      jobs.push(() => prime(scene), settle);
+    })
+    .catch((e) => { console.error(e); settle(); });
   on.bug(0, bugs.length);
 
   if (import.meta.env.DEV) window.__world = { renderer, scene, camera, get ratio() { return ratio; }, get at() { return f; }, get view() { return camera.position.toArray(); } };
-  return { catchBug: () => squash(nearest()) };
+  return { catchBug: () => squash(nearest()), ready };
 }
 
