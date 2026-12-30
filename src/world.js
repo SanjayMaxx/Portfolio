@@ -9,6 +9,7 @@ import { bakeClouds, cloudField, WIDE } from './clouds.js';
 import { makeRoad, radiusOf } from './road.js';
 import { makeConfetti, makeRain, makeAlarm, makeFocus } from './fx.js';
 import { makeBug, KINDS } from './bugs.js';
+import { thinLeaves } from './foliage.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const GAP = 26;
@@ -25,11 +26,31 @@ const SPOTS = {
   journey: [2.2, 2.7, -0.6], contact: [-2.4, 3.6, -0.8],
 };
 
+// Graphics chips found in budget phones.
+const WEAK_GPU = /Mali-(4|T|G3|G5)|Adreno \(TM\) ([3-5]\d\d|6[01]\d)|PowerVR|SwiftShader|llvmpipe/i;
+function gpuName() {
+  const gl = document.createElement('canvas').getContext('webgl2');
+  const info = gl?.getExtension('WEBGL_debug_renderer_info');
+  const name = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
+  gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  return name;
+}
+
 export async function createWorld({ canvas, state, ids, spots, reduced, paused, on }) {
   await document.fonts.ready;
   const small = matchMedia('(max-width: 800px)').matches || matchMedia('(pointer: coarse)').matches;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  const maxRatio = Math.min(devicePixelRatio, small ? 1.5 : 1.75);
+  // Lite mode for weak phones: fewer pixels, leaves and islands, no blur, and a
+  // steady 30 frames if needed. ?lite forces it on, ?full keeps it off.
+  const query = new URLSearchParams(location.search);
+  const full = query.has('full');
+  let lite = !full && (query.has('lite') || (small && (sessionStorage.getItem('lite') === '1'
+    || navigator.deviceMemory <= 4 || WEAK_GPU.test(gpuName())
+    // iPhones report few cores even when fast, so they are left out of this one
+    || (!/iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.hardwareConcurrency <= 4))));
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance' });
+  let maxRatio = lite ? 1 : Math.min(devicePixelRatio, small ? 1.5 : 1.75);
+  let capped = false;
+  let owed = 0;
   let ratio = maxRatio;
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xdbe6ee, 46, 210);
@@ -98,7 +119,7 @@ export async function createWorld({ canvas, state, ids, spots, reduced, paused, 
   const populate = () => islands.forEach(build);
 
   // Add ?speed to the address to see frame rates on a phone.
-  const meter = new URLSearchParams(location.search).has('speed') ? document.body.appendChild(document.createElement('div')) : null;
+  const meter = query.has('speed') ? document.body.appendChild(document.createElement('div')) : null;
   if (meter) meter.style.cssText = 'position:fixed;left:8px;top:64px;z-index:99;background:#000c;color:#fff;font:13px monospace;padding:6px 8px;border-radius:8px;white-space:pre;pointer-events:none';
   const gaps = [];
   let since = 0;
@@ -202,6 +223,15 @@ export async function createWorld({ canvas, state, ids, spots, reduced, paused, 
   };
   addEventListener('resize', resize);
   resize();
+  const lighten = () => {
+    lite = true;
+    document.body.classList.add('lite');
+    thinLeaves(30);
+    maxRatio = 1;
+    ratio = 1;
+    resize();
+  };
+  if (lite) lighten();
 
   const turn = new THREE.Vector3();
   const view = (i) => {
@@ -357,6 +387,11 @@ export async function createWorld({ canvas, state, ids, spots, reduced, paused, 
   const ready = new Promise((resolve) => { settle = resolve; });
   const tick = (_, deltaMs) => {
     if (paused()) return;
+    if (capped) { // every other frame, evenly
+      if ((owed += deltaMs) < 31) return;
+      deltaMs = owed;
+      owed = 0;
+    }
     const dt = Math.min(deltaMs / 1000, 0.05);
     time += dt;
     const before = f;
@@ -494,7 +529,10 @@ export async function createWorld({ canvas, state, ids, spots, reduced, paused, 
 
     const reach = portrait ? 1.3 : 1.7;
     islands.forEach((isle) => {
-      isle.group.visible = Math.abs(isle.i - f) < reach || (f < 0.6 && isle.i <= 3);
+      const gap = isle.i - f;
+      // Lite draws this island and the next one only.
+      isle.group.visible = lite ? (gap > -0.75 && gap < 1.05) || (f < 0.6 && isle.i <= 1)
+        : Math.abs(gap) < reach || (f < 0.6 && isle.i <= 3);
       if (!isle.group.visible) { isle.arrived = null; return; }
       const off = Math.min(1, Math.abs(isle.i - f));
       // Other islands bob gently; the one in view holds still under the road.
@@ -553,7 +591,7 @@ export async function createWorld({ canvas, state, ids, spots, reduced, paused, 
     if (meter) {
       gaps.push(deltaMs);
       if ((since += deltaMs) >= 1000) {
-        meter.textContent = `${Math.round((gaps.length * 1000) / since)} fps\nslowest ${Math.round(Math.max(...gaps))} ms\n${Math.round(renderer.info.render.triangles / 1000)}k triangles`;
+        meter.textContent = `${Math.round((gaps.length * 1000) / since)} fps\nslowest ${Math.round(Math.max(...gaps))} ms\n${Math.round(renderer.info.render.triangles / 1000)}k triangles${lite ? '\nlite' : ''}${capped ? ' 30' : ''}`;
         gaps.length = 0;
         since = 0;
       }
@@ -562,9 +600,12 @@ export async function createWorld({ canvas, state, ids, spots, reduced, paused, 
     // Trade sharpness for speed only when needed, and take it back when there is room.
     if ((warm += dt) < 3) return;
     spent += Math.min(deltaMs, 100);
-    if (++frames < 120) return;
+    if (++frames < (small ? 60 : 120)) return;
     const mean = spent / frames;
-    if (mean > 20 && ratio > 1) { ratio = Math.max(1, ratio - 0.25); resize(); fast = 0; }
+    // A phone that turns out slow switches to Lite, then to 30 frames.
+    if (small && !full && !lite && mean > 24) { sessionStorage.setItem('lite', '1'); lighten(); }
+    else if (lite && mean > 27) capped = true;
+    else if (mean > 20 && ratio > 1) { ratio = Math.max(1, ratio - 0.25); resize(); fast = 0; }
     else if (mean < 17.4 && ratio < maxRatio && ++fast >= 3) { ratio = Math.min(maxRatio, ratio + 0.25); resize(); fast = 0; }
     frames = 0;
     spent = 0;

@@ -263,3 +263,7 @@ body.glass .detail .card.glassy { background: linear-gradient(135deg, rgba(255, 
   .switches .switch::before { display: none; }
   .bugs { gap: 6px; padding: 6px 8px; }
 }
+
+/* Lite mode on weak phones: see-through panels without the costly blur */
+body.lite * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+body.lite.glass .glassy { background: rgba(250, 245, 235, .9); }

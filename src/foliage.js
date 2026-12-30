@@ -41,9 +41,9 @@ function canopy(leaves) {
   const up = new THREE.Vector3(0, 1, 0);
   for (let i = 0; i < leaves; i++) {
     // spread evenly over the sphere
-    const y = 1 - (2 * (i + 0.5)) / leaves;
+    const y = 1 - (2 * (((i * 29) % leaves) + 0.5)) / leaves;
     const r = Math.sqrt(1 - y * y);
-    const a = i * 2.39996;
+    const a = ((i * 29) % leaves) * 2.39996;
     const n = new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
     const side = new THREE.Vector3().crossVectors(n, up).normalize().applyAxisAngle(n, rand() * 6.28);
     const tip = new THREE.Vector3().crossVectors(n, side);
@@ -56,7 +56,9 @@ function canopy(leaves) {
     const d0 = c.clone().addScaledVector(side, -size * 0.75);
     for (const p of [a0, b0, c0, a0, c0, d0]) put(p, n, shade, 0.55);
   }
-  return geometry(P, N, C, S);
+  const made = geometry(P, N, C, S);
+  made.userData.core = at.count; // vertices before the first leaf
+  return made;
 }
 
 /** One skirt of a pine: a ragged cone, darker underneath. */
@@ -90,9 +92,19 @@ function tier() {
 }
 
 let shapes = null;
+let keep = Infinity;
+const trim = () => {
+  if (shapes && keep !== Infinity) shapes.canopy.setDrawRange(0, shapes.canopy.userData.core + keep * 6);
+};
+/** Draw only this many leaves on each tree, now and on trees planted later. */
+export function thinLeaves(count) {
+  keep = count;
+  trim();
+}
 
 export function plant(group, meta, { light }) {
   shapes ??= { canopy: canopy(light ? 70 : 120), tier: tier() };
+  trim();
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
   const add = (shape, rows, place) => {
