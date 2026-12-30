@@ -334,6 +334,7 @@ export async function createWorld({ canvas, state, ids, spots, reduced, paused, 
   let rise = 0;
   let fall = 0;
   let close = 0;
+  let caughtAt = -99; // where on the road the last catch happened
   let finale = 0;
   const eased = new THREE.Vector2();
   const pos = new THREE.Vector3();
@@ -380,12 +381,15 @@ export async function createWorld({ canvas, state, ids, spots, reduced, paused, 
     const lifting = !reduced && f > last - 0.3 && flying < 10;
     // The upward look holds while the rocket climbs, then lets go gently.
     const want = catcher.busy ? 1 : lifting ? 1 - THREE.MathUtils.smoothstep(flying, 4.5, 10) : 0;
-    close += (want - close) * (1 - Math.exp(-dt * 3.5));
-    if (catcher.busy) {
-      tmp.copy(catcher.target).sub(look).multiplyScalar(close * 0.4);
+    close += (want - close) * (1 - Math.exp(-dt * (want > close ? 3.5 : 1.4))); // in briskly, out gently
+    // The close-up stays on the catch while it lets go; scrolling away releases it.
+    if (catcher.busy) caughtAt = f;
+    const held = close * Math.max(0, 1 - Math.abs(f - caughtAt) * 2);
+    if (held > 0.001) {
+      tmp.copy(catcher.target).sub(look).multiplyScalar(held * 0.4);
       look.add(tmp);
-      pos.add(tmp).sub(look).multiplyScalar(1 - close * 0.22).add(look);
-    } else if (lifting) look.y += close * 1.1;
+      pos.add(tmp).sub(look).multiplyScalar(1 - held * 0.22).add(look);
+    } else if (!reduced) look.y += close * 1.1 * THREE.MathUtils.smoothstep(f, last - 0.6, last - 0.1);
     camera.position.set(pos.x + eased.x * 1.6, pos.y - eased.y * 0.9, pos.z);
     camera.lookAt(look);
     shake = Math.max(0, shake - dt * 1.7);
