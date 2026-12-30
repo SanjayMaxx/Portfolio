@@ -342,7 +342,8 @@ export async function createWorld({ canvas, state, ids, spots, reduced, paused, 
 
     const a = THREE.MathUtils.clamp(Math.floor(f), 0, last - 1);
     const t = THREE.MathUtils.clamp(f - a, 0, 1);
-    const ease = t * t * t * (t * (t * 6 - 15) + 10);
+    // Half straight, half eased: the view moves as soon as you scroll, and never rushes.
+    const ease = (t + t * t * (3 - 2 * t)) / 2;
     const from = view(a);
     const to = view(a + 1);
     pos.lerpVectors(from.pos, to.pos, ease);
@@ -353,8 +354,11 @@ export async function createWorld({ canvas, state, ids, spots, reduced, paused, 
     const seen = islands[Math.round(f)].arrived;
     if (!reduced && seen !== null) pos.sub(look).multiplyScalar(1 + 0.13 * Math.exp(-(time - seen) * 1.3)).add(look);
     // Move in for the catch, and look up after the rocket.
-    const lifting = !reduced && f > last - 0.3 && time - launchedAt < 4.5;
-    close += ((catcher.busy || lifting ? 1 : 0) - close) * (1 - Math.exp(-dt * 3.5));
+    const flying = time - launchedAt;
+    const lifting = !reduced && f > last - 0.3 && flying < 10;
+    // The upward look holds while the rocket climbs, then lets go gently.
+    const want = catcher.busy ? 1 : lifting ? 1 - THREE.MathUtils.smoothstep(flying, 4.5, 10) : 0;
+    close += (want - close) * (1 - Math.exp(-dt * 3.5));
     if (catcher.busy) {
       tmp.copy(catcher.target).sub(look).multiplyScalar(close * 0.4);
       look.add(tmp);
@@ -535,7 +539,7 @@ export async function createWorld({ canvas, state, ids, spots, reduced, paused, 
   lib.load('/world-rest.glb').then(populate).catch((e) => console.error(e));
   on.bug(0, bugs.length);
 
-  if (import.meta.env.DEV) window.__world = { renderer, scene, camera, get ratio() { return ratio; } };
+  if (import.meta.env.DEV) window.__world = { renderer, scene, camera, get ratio() { return ratio; }, get at() { return f; }, get view() { return camera.position.toArray(); } };
   return { catchBug: () => squash(nearest()) };
 }
 

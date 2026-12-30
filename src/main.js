@@ -30,7 +30,7 @@ if (!reduced) {
 }
 const goTo = (id) => {
   const el = document.getElementById(id);
-  const y = el.offsetTop + (id === 'hero' ? 0 : el.offsetHeight * 0.3);
+  const y = id === 'hero' ? 0 : el.offsetTop + (el.offsetHeight - innerHeight) / 2;
   play('click');
   lenis ? lenis.scrollTo(y, { duration: 1.6 }) : scrollTo(0, y);
 };
@@ -183,17 +183,17 @@ addEventListener('keydown', (e) => {
 const state = { f: 0 };
 const sections = [...document.querySelectorAll('.scene')];
 let active = -1;
+// The middle of the screen when section i is at rest.
+const rest = (i) => (i ? sections[i].offsetTop + sections[i].offsetHeight / 2 : innerHeight / 2);
+// Share of each trip where the view holds still, so a small nudge does not move it.
+const HOLD = 0.1;
 function measure() {
   const y = scrollY + innerHeight * 0.5;
-  let i = sections.findIndex((el) => y < el.offsetTop + el.offsetHeight);
-  if (i < 0) i = sections.length - 1;
-  const t = (y - sections[i].offsetTop) / sections[i].offsetHeight;
-  // Rest in the middle of a section, travel around its edges.
-  let f = i;
-  if (t < 0.25 && i > 0) f = i - 0.5 + (t / 0.25) * 0.5;
-  else if (t > 0.75 && i < sections.length - 1) f = i + ((t - 0.75) / 0.25) * 0.5;
-  if (i === 0) f = Math.max(0, (scrollY / (sections[0].offsetHeight - innerHeight * 0.5) - 0.3) / 0.7) * 0.5;
-  state.f = Math.min(Math.max(f, 0), ids.length - 1);
+  let i = 0;
+  while (i < ids.length - 2 && y > rest(i + 1)) i += 1;
+  const p = (y - rest(i)) / (rest(i + 1) - rest(i));
+  const hold = i ? HOLD : 0.03; // the first scroll answers at once
+  state.f = i + Math.min(Math.max((p - hold) / (1 - hold - HOLD), 0), 1);
   scrollLine.style.transform = `scaleX(${scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)})`;
   const now = Math.round(state.f);
   if (now === active) return;

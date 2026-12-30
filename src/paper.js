@@ -28,7 +28,7 @@ export function paperSheet(scene, ui, sound) {
   const start = () => {
     if (spinning) return;
     spinning = true;
-    sheet.classList.add('spin');
+    sheet.classList.add('spin', 'drag'); // 'drag' places it without animating
     set(angle);
     sheet.getBoundingClientRect();
   };
