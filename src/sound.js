@@ -138,7 +138,8 @@ export function ambience(progress, around = {}) {
 }
 
 export function play(name) {
-  if (on) sounds[name]?.();
+  // Nothing is queued while hidden, or it would all play on return.
+  if (on && !document.hidden) sounds[name]?.();
 }
 
 /** Call from a click: browsers only start audio after one. */
@@ -159,3 +160,13 @@ export function setSound(value) {
   ambience(place.progress, place.around);
   sounds.arrive();
 }
+
+// Silent when the page is not on screen: another app, another tab or a locked phone.
+const follow = (away) => {
+  if (!audio || !on) return;
+  if (away) audio.suspend();
+  else audio.resume();
+};
+document.addEventListener('visibilitychange', () => follow(document.hidden));
+addEventListener('pagehide', () => follow(true));
+addEventListener('pageshow', () => follow(document.hidden));
