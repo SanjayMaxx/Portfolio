@@ -213,7 +213,7 @@ export async function createWorld({ canvas, state, ids, spots, reduced, paused, 
   const resize = () => {
     const w = canvas.clientWidth;
     const hgt = canvas.clientHeight;
-    portrait = w / hgt < 0.8 || w <= 800;
+    portrait = w / hgt < 0.8 || (w <= 800 && hgt > 500); // same rule as style.css
     renderer.setPixelRatio(ratio);
     renderer.setSize(w, hgt, false);
     camera.aspect = w / hgt;
@@ -223,6 +223,18 @@ export async function createWorld({ canvas, state, ids, spots, reduced, paused, 
   };
   addEventListener('resize', resize);
   resize();
+  // Phones may drop the graphics chip while the page is in the background. The
+  // baked clouds cannot be redrawn in place, so start afresh, but never in a loop.
+  canvas.addEventListener('webglcontextlost', () => {
+    gsap.ticker.remove(tick);
+    on.lost();
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    const before = Number(sessionStorage.getItem('restored'));
+    if (Date.now() - before < 60000) return;
+    sessionStorage.setItem('restored', String(Date.now()));
+    location.reload();
+  });
   const lighten = () => {
     lite = true;
     document.body.classList.add('lite');

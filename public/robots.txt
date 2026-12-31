@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://portfolio-sanjay-maxx.vercel.app/sitemap.xml

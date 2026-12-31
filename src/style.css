@@ -97,12 +97,14 @@ h2 { font-size: clamp(32px, 3.6vw, 54px); margin-bottom: 14px; }
 .released .links > :nth-child(4) { animation-delay: .3s; }
 
 /* a soft wash behind the text, so clouds and islands never fight it */
-@media (min-width: 801px) and (min-aspect-ratio: 4/5) {
+@media (min-width: 801px) and (min-aspect-ratio: 4/5), (max-height: 500px) and (min-aspect-ratio: 4/5) {
   .scene:not(.hero) .panel::before { content: ''; position: absolute; inset: 12% -7vw; z-index: -1; background: radial-gradient(closest-side, rgba(250, 244, 234, .78), rgba(250, 244, 234, .5) 55%, rgba(250, 244, 234, 0)); opacity: 0; transition: opacity .5s; }
   .scene.active:not(.hero) .panel::before { opacity: 1; }
 }
 
-.hero .panel::before { content: ''; position: absolute; left: 50%; top: 2%; width: min(1100px, 100%); height: 46%; transform: translateX(-50%); z-index: -1; background: radial-gradient(closest-side, rgba(250, 244, 234, .8), rgba(250, 244, 234, .52) 55%, rgba(250, 244, 234, 0)); pointer-events: none; }
+.hero .panel::before { content: ''; position: absolute; left: 50%; top: 2%; width: min(1100px, 100%); height: 46%; transform: translateX(-50%); z-index: -1; background: radial-gradient(closest-side, rgba(250, 244, 234, .8), rgba(250, 244, 234, .52) 55%, rgba(250, 244, 234, 0)); pointer-events: none; opacity: 0; transition: opacity .5s; }
+/* only while the opening is on screen, or it would veil every island after it */
+.hero.active .panel::before { opacity: 1; }
 
 /* hero actions and scroll hint (the hint sits beside the button, clear of the island) */
 .actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; }
@@ -216,8 +218,17 @@ body.glass .detail .card.glassy { background: linear-gradient(135deg, rgba(255, 
   .hero .lead { font-size: 18px; margin-bottom: 10px; }
 }
 
+/* ---------- tablets and small laptops: the menu needs the room ---------- */
+.brand span, .bugs, .run { white-space: nowrap; }
+@media (max-width: 1180px) {
+  .brand span, .runlabel { display: none; }
+  .navlink { padding: 8px 12px; }
+}
+@media (max-width: 900px) { .navlink:not(.quick), .pill { display: none; } }
+@media (pointer: coarse) { kbd { display: none; } }
+
 /* ---------- phone and narrow portrait ---------- */
-@media (max-width: 800px), (max-aspect-ratio: 4/5) {
+@media (max-width: 800px) and (min-height: 501px), (max-aspect-ratio: 4/5) {
   #top { padding: 10px 12px; }
   .brand span, .navlink:not(.quick), .pill { display: none; }
   .panel, .right .panel { width: 100%; margin: 0; padding: 0 14px 118px; justify-content: flex-end; }
@@ -250,6 +261,51 @@ body.glass .detail .card.glassy { background: linear-gradient(135deg, rgba(255, 
   .scene:not(.hero) .panel { padding-top: 70px; padding-bottom: 118px; }
   .segments button { width: 18px; }
   .toast { bottom: 124px; white-space: nowrap; }
+  .sheet { padding: 20px; }
+}
+
+/* ---------- phone held sideways ---------- */
+@media (max-height: 500px) and (min-aspect-ratio: 4/5) {
+  #top { padding: 8px calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left)); }
+  .brand span, .navlink:not(.quick), .pill, .runlabel, .step, kbd, .turns .muted { display: none; }
+  .brand b { font-size: 20px; }
+  nav { padding: 3px; }
+  .navlink, nav .btn { padding: 6px 14px; font-size: 14px; }
+  .panel, .right .panel { width: 46vw; }
+  .scene:not(.hero) .panel { padding-top: 52px; padding-bottom: 52px; }
+  .left .panel { padding-left: calc(16px + env(safe-area-inset-left)); }
+  .right .panel { margin-right: calc(16px + env(safe-area-inset-right)); }
+  .kicker, .scene:not(.hero) .kicker { font-size: 10px; letter-spacing: .1em; margin-bottom: 4px; }
+  .kicker.badge { padding: 3px 10px; }
+  .scene:not(.hero) h2 { font-size: 24px; margin-bottom: 4px; }
+  .scene:not(.hero) .lead { font-size: 13px; line-height: 1.4; margin-bottom: 8px; }
+  .items { gap: 6px; }
+  .item { padding: 7px 12px; font-size: 13px; border-radius: 12px; }
+  .item::after { margin-left: 8px; }
+  .work .detail .card { min-height: 64px; margin-top: 8px; padding: 8px 12px; font-size: 13px; }
+  .hero .panel { width: 100%; padding-top: 50px; }
+  .hero h1 { font-size: clamp(28px, 10vh, 44px); margin-bottom: 4px; }
+  .hero .lead { font-size: 15px; margin-bottom: 8px; }
+  .btn.big { font-size: 15px; padding: 9px 20px; }
+  .paper { height: 118px; }
+  .face { padding: 12px 16px; }
+  .face::before { margin-bottom: 8px; height: 4px; }
+  .face h3 { font-size: 15px; margin-bottom: 2px; }
+  .face p { font-size: 12.5px; line-height: 1.4; margin-bottom: 6px; }
+  .turns { margin-top: 8px; }
+  .turns .btn { padding: 3px 14px; }
+  .links { gap: 6px; }
+  .links .btn { padding: 7px 14px; font-size: 14px; }
+  .mail { font-size: 13px; }
+  .scene .panel > .released-badge { font-size: 13px; padding: 4px 14px 4px 6px; margin-bottom: 6px; }
+  #hud { inset: auto calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left)); font-size: 12px; }
+  .switches, .bugs { padding: 3px 4px; }
+  .bugs { padding-left: 10px; }
+  .switch, .catch { padding: 5px 10px; }
+  .run { padding: 7px 12px; }
+  .bugs .word { display: none; }
+  .bugs .icon { display: inline; }
+  .toast { bottom: 56px; white-space: nowrap; }
   .sheet { padding: 20px; }
 }
 

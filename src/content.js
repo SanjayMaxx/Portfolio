@@ -19,18 +19,37 @@ export function merge(base, data) {
   return typeof data === typeof base ? data : base;
 }
 
+// The last text seen is kept, so a slow database never holds the page back.
+const CACHE = 'content';
+function cached() {
+  try {
+    return merge(defaults, JSON.parse(localStorage.getItem(CACHE)));
+  } catch {
+    return defaults;
+  }
+}
+
 // Plain REST call: the public page does not need the Supabase library.
 export async function loadContent() {
   if (!URL_ || !KEY) return defaults;
+  // `npm run dev` shows content.json, so edits to it are visible. ?saved shows the Admin text.
+  if (import.meta.env.DEV && !new URLSearchParams(location.search).has('saved')) return defaults;
+  const late = new Promise((resolve) => { setTimeout(resolve, 1200); }).then(cached);
+  return Promise.race([fetchContent(), late]);
+}
+
+async function fetchContent() {
   try {
     const res = await fetch(`${URL_}/rest/v1/site_content?id=eq.main&select=content`, {
       headers: { apikey: KEY },
-      signal: AbortSignal.timeout(2500),
+      signal: AbortSignal.timeout(10000),
     });
-    if (!res.ok) return defaults;
+    if (!res.ok) return cached();
     const [row] = await res.json();
-    return row ? merge(defaults, row.content) : defaults;
+    if (!row) return defaults;
+    try { localStorage.setItem(CACHE, JSON.stringify(row.content)); } catch { /* storage is off or full */ }
+    return merge(defaults, row.content);
   } catch {
-    return defaults;
+    return cached();
   }
 }

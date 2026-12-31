@@ -14,6 +14,8 @@ import { paperSheet } from './paper.js';
 gsap.registerPlugin(ScrollTrigger);
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const worldCode = import('./world.js'); // fetched alongside the text, not after it
+worldCode.catch(() => {}); // a failure is handled where it is used
 const content = await loadContent();
 const { profile, contact, ui, scenes } = content;
 // The opening heading is the profile, so the admin edits name and role in one place.
@@ -50,7 +52,8 @@ quick.append(
     h('button', { class: 'btn ghost close', onclick: () => quick.close() }, ui.close),
     h('h2', {}, profile.name),
     h('p', { class: 'sub' }, profile.role),
-    h('p', {}, h('a', { href: `mailto:${contact.email}` }, contact.email), ' · ', contact.phone, ' · ',
+    h('p', {}, h('a', { href: `mailto:${contact.email}` }, contact.email), ' · ',
+      h('a', { href: `tel:${contact.phone.replace(/[^\d+]/g, '')}` }, contact.phone), ' · ',
       h('a', { href: safeUrl(contact.linkedin), target: '_blank', rel: 'noopener' }, 'LinkedIn')),
     h('a', { class: 'btn', href: '/resume.pdf', download: 'Sanjay-Bhargav-Varma-Resume.pdf' }, ui.resume),
     ids.filter((id) => id !== 'hero' && id !== 'contact').map((id) => {
@@ -65,6 +68,7 @@ quick.append(
 );
 const openQuick = () => { play('click'); quick.showModal(); lenis?.stop(); };
 quick.addEventListener('close', () => lenis?.start());
+quick.addEventListener('click', (e) => { if (e.target === quick) quick.close(); }); // outside the sheet
 
 /* ---------- header ---------- */
 const navIds = ['tester', 'agents', 'field', 'workhub', 'testlab', 'journey'];
@@ -183,6 +187,8 @@ addEventListener('keydown', (e) => {
 const state = { f: 0 };
 const sections = [...document.querySelectorAll('.scene')];
 let active = -1;
+// An empty aria-current means "false" to screen readers, so it needs a value.
+const mark = (el, on) => (on ? el.setAttribute('aria-current', 'true') : el.removeAttribute('aria-current'));
 // The middle of the screen when section i is at rest.
 const rest = (i) => (i ? sections[i].offsetTop + sections[i].offsetHeight / 2 : innerHeight / 2);
 // Share of each trip where the view holds still, so a small nudge does not move it.
@@ -201,14 +207,23 @@ function measure() {
   sections.forEach((el, k) => el.classList.toggle('active', k === active));
   segments.forEach((el, k) => {
     el.classList.toggle('done', k <= active);
-    el.toggleAttribute('aria-current', k === active);
+    mark(el, k === active);
   });
   step.textContent = scenes[ids[active]].label;
   passed.textContent = `${active + 1}/${ids.length}`;
-  navLinks.forEach((el) => el.toggleAttribute('aria-current', el.dataset.id === ids[active]));
+  navLinks.forEach((el) => mark(el, el.dataset.id === ids[active]));
   movePill(activeLink());
 }
 ScrollTrigger.create({ start: 0, end: 'max', onUpdate: measure, onRefresh: measure });
+// A link such as /#agents opens at that stop.
+const asked = location.hash.slice(1);
+if (ids.includes(asked)) {
+  const el = document.getElementById(asked);
+  const y = asked === 'hero' ? 0 : el.offsetTop + (el.offsetHeight - innerHeight) / 2;
+  history.scrollRestoration = 'manual';
+  lenis?.resize(); // the stops were added after it measured the page
+  lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y);
+}
 measure();
 
 /* ---------- 3D world, loaded after the text is on screen ---------- */
@@ -217,7 +232,7 @@ const done = () => loader.classList.add('gone');
 const failed = () => { document.body.classList.add('no3d'); done(); };
 setTimeout(done, 12000); // a slow connection still gets in; the rest follows
 let toastTimer = 0;
-import('./world.js')
+worldCode
   .then(({ createWorld }) => createWorld({
     canvas: document.getElementById('world'),
     state,
@@ -236,6 +251,7 @@ import('./world.js')
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => toast.classList.remove('show'), all ? 4200 : 2200);
       },
+      lost: failed,
       swing: () => play('swing'),
       air: ambience,
       checkpoint: () => play('checkpoint'),
